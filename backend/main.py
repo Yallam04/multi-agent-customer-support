@@ -8,7 +8,6 @@ from langchain_core.messages import HumanMessage
 from database import init_db, get_all_orders, save_message, get_chat_history
 from agents import supervisor_agent, extract_text
 
-# Initialize SQLite tables on startup
 init_db()
 
 app = FastAPI(title="Multi-Agent Support API")

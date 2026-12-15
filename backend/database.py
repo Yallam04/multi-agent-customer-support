@@ -39,7 +39,7 @@ def init_db():
             ON chat_messages (thread_id, id)
         """)
 
-        # 4. Seed sample orders if the table is empty
+        # 4. sample orders if the table is empty
         count = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
         if count == 0:
             conn.executemany(
@@ -52,7 +52,7 @@ def init_db():
             )
         conn.commit()
 
-# --- Order CRUD Helpers ---
+#Order CRUD Helpers 
 def get_all_orders() -> list[dict]:
     with get_connection() as conn:
         rows = conn.execute("SELECT * FROM orders ORDER BY order_id ASC").fetchall()
@@ -74,7 +74,7 @@ def update_order_status(order_id: str, new_status: str) -> bool:
         conn.commit()
         return cursor.rowcount > 0
 
-# --- Chat History Helpers ---
+#Chat History Helpers
 def save_message(thread_id: str, role: str, content: str):
     with get_connection() as conn:
         conn.execute(

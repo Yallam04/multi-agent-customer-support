@@ -33,9 +33,8 @@ def extract_text(message) -> str:
 
 base_llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
-# ==========================================
-# Reusable LangGraph Agent Builder
-# ==========================================
+
+#LangGraph Agent Builder
 class AgentState(TypedDict):
     messages: Annotated[list, add_messages]
 
@@ -57,9 +56,8 @@ def build_agent_graph(tools: list, system_prompt: str, checkpointer=None):
     builder.add_edge("tools", "agent")
     return builder.compile(checkpointer=checkpointer)
 
-# ==========================================
-# SUB-AGENT 1: Policy Specialist (RAG)
-# ==========================================
+
+# sub-agent 1: Policy Specialist (RAG)
 POLICY_DOCS = [
     Document(
         page_content="Refund Policy: Delivered items can be refunded within 30 days of delivery. Items delivered more than 30 days ago are NOT eligible for a refund.",
@@ -89,9 +87,8 @@ policy_subagent = build_agent_graph(
     system_prompt="You are a Policy Specialist. Always use search_company_policies to answer policy questions accurately and concisely.",
 )
 
-# ==========================================
-# SUB-AGENT 2: Orders Specialist (SQLite)
-# ==========================================
+
+# sub-agent 2: Orders Specialist (SQLite)
 class OrderIdInput(BaseModel):
     order_id: str = Field(description="Order ID, e.g., 'ORD-101'")
 
@@ -121,9 +118,8 @@ orders_subagent = build_agent_graph(
     system_prompt="You are an Orders Database Specialist. Use lookup_order and refund_order to inspect or update orders accurately.",
 )
 
-# ==========================================
+
 # SUPERVISOR AGENT (Sub-Agents as Tools)
-# ==========================================
 @tool
 def ask_policy_specialist(question: str) -> str:
     """Delegate a question about refund, cancellation, or warranty policies to the Policy Sub-Agent."""
@@ -207,9 +203,7 @@ supervisor_agent = build_supervisor_graph(
     checkpointer=checkpointer,
 )
 
-# ==========================================
-# Phase 1 Verification Gate (Terminal Test)
-# ==========================================
+#validation test
 if __name__ == "__main__":
     config = {"configurable": {"thread_id": "test-thread-1"}, "recursion_limit": 12}
     prompt = "Hi, check if order ORD-102 is eligible for a refund. If yes, refund it; if not, tell me what my options are."
