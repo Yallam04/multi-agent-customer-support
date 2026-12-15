@@ -42,7 +42,10 @@ def build_agent_graph(tools: list, system_prompt: str, checkpointer=None):
     llm_with_tools = base_llm.bind_tools(tools)
 
     def agent_node(state: AgentState):
-        msgs = [SystemMessage(content=system_prompt)] + state["messages"]
+        recent = state["messages"][-10:]
+        while recent and not isinstance(recent[0], HumanMessage):
+            recent = recent[1:]
+        msgs = [SystemMessage(content=system_prompt)] + (recent or state["messages"])
         return {"messages": [llm_with_tools.invoke(msgs)]}
 
     def should_continue(state: AgentState):
